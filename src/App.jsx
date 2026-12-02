@@ -1,45 +1,18 @@
-import { useState } from "react";
-import SystemBanner from "./components/SystemBanner.jsx";
-
-const statuses = ["operational", "degraded", "maintenance"];
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import LandingPage from "./pages/LandingPage.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
 
 export default function App() {
-  const [status, setStatus] = useState("operational");
-
-  function handleStatusChange(event) {
-    setStatus(event.target.value);
-  }
-
   return (
-    <main className="app-shell">
-      <SystemBanner
-        appName="PulseWorks-AI"
-        environment={import.meta.env.MODE}
-        status={status}
-      />
-
-      <section className="dashboard" aria-labelledby="dashboard-title">
-        <p className="eyebrow">SYSTEM OVERVIEW</p>
-        <h1 id="dashboard-title">PulseWorks-AI</h1>
-        <p className="dashboard__description">
-          Monitor your application environment and system health.
-        </p>
-
-        <label className="status-control" htmlFor="system-status">
-          Preview system status
-          <select
-            id="system-status"
-            value={status}
-            onChange={handleStatusChange}
-          >
-            {statuses.map((value) => (
-              <option key={value} value={value}>
-                {value[0].toUpperCase() + value.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/register" element={<AuthPage mode="register" />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

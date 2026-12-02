@@ -1,15 +1,51 @@
 # PulseWorks-AI
 
-A small React dashboard with a reusable system banner showing the application
-name, build environment, current status, and live date/time.
+PulseWorks-AI is a responsive team task workspace built with React, Vite,
+Tailwind CSS, and shadcn-inspired reusable UI primitives. The workspace includes
+a live system banner and a validated task form backed by an Express API and
+local MongoDB.
+
+## Requirements
+
+- Node.js 20 or newer
+- MongoDB running locally (default URI:
+  `mongodb://127.0.0.1:27017/pulseworks_ai`)
 
 ## Run locally
 
-```sh
-npm install
-npm run dev
-```
+1. Install dependencies:
 
-Use the status selector to preview the operational, degraded, and maintenance
-banner states. The banner component can also be reused by importing
-`SystemBanner` from `src/components/SystemBanner.jsx`.
+   ```sh
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and adjust the MongoDB URI if needed.
+3. Start the API and Vite frontend in separate terminals:
+
+   ```sh
+   npm run dev:api
+   npm run dev
+   ```
+
+   The frontend is served at `http://localhost:5173` and proxies `/api` requests
+   to the Express API at `http://localhost:3001`.
+
+## Features
+
+- Responsive landing, login, and registration pages. Authentication is a UI
+  preview only; no account or password data is sent to the server.
+- Workspace dashboard with create, list, update, and delete task operations.
+- React Hook Form and Zod validation for task title, description, assignee,
+  priority, due date, and status.
+- Express API with Helmet security headers, CORS allow-listing, and Mongoose
+  persistence.
+- API health endpoint at `/api/health`.
+
+Task endpoints:
+
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `PATCH /api/tasks/:id`
+- `DELETE /api/tasks/:id`
+
+Run a production frontend build with `npm run build`.
