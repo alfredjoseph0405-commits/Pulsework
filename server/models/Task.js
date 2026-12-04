@@ -22,6 +22,13 @@ const taskSchema = new mongoose.Schema(
       required: true,
       enum: ["Pending", "In Progress", "Completed"],
     },
+    imageUrl: { type: String, trim: true, default: "" },
+    imageMetadata: {
+      publicId: { type: String, trim: true, default: "" },
+      format: { type: String, trim: true, default: "" },
+      bytes: { type: Number, min: 0, default: 0 },
+      originalName: { type: String, trim: true, default: "" },
+    },
   },
   { timestamps: true },
 );

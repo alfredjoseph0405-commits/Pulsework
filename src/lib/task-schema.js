@@ -30,4 +30,15 @@ export const taskSchema = z.object({
   status: z.enum(["Pending", "In Progress", "Completed"], {
     error: "Choose a task status.",
   }),
+  imageUrl: z
+    .string()
+    .url("Task image URL must be valid.")
+    .or(z.literal(""))
+    .default(""),
+  imageMetadata: z.object({
+    publicId: z.string().default(""),
+    format: z.string().default(""),
+    bytes: z.number().default(0),
+    originalName: z.string().default(""),
+  }).optional(),
 });

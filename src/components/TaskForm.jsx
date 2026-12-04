@@ -1,8 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { taskSchema } from "../lib/task-schema.js";
+import { uploadApi } from "../lib/api.js";
 import { Button, Input, Label } from "./ui.jsx";
+
+const maxImageSize = 10 * 1024 * 1024;
 
 const employees = [
   "Alex Morgan",
@@ -19,6 +22,7 @@ const emptyTask = {
   priority: "",
   dueDate: "",
   status: "",
+  imageUrl: "",
 };
 
 function FieldError({ children }) {
@@ -39,15 +43,59 @@ export default function TaskForm({
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(taskSchema),
     defaultValues: task ?? emptyTask,
   });
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [uploadSuccess, setUploadSuccess] = useState("");
+  const imageUrl = watch("imageUrl") ?? "";
 
   useEffect(() => {
     reset(task ?? emptyTask);
   }, [task, reset]);
+
+  async function handleImageChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploadError("");
+    setUploadSuccess("");
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setUploadError("Choose a JPG or PNG image.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > maxImageSize) {
+      setUploadError("Image must be 10 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setIsUploadingImage(true);
+    try {
+      const upload = await uploadApi.upload(file);
+      setValue("imageUrl", upload.url, { shouldDirty: true, shouldValidate: true });
+      setValue("imageMetadata", upload, { shouldDirty: true });
+      setUploadSuccess("Image uploaded successfully.");
+    } catch (error) {
+      setUploadError(error.message);
+    } finally {
+      setIsUploadingImage(false);
+      event.target.value = "";
+    }
+  }
+
+  function removeImage() {
+    setValue("imageUrl", "", { shouldDirty: true, shouldValidate: true });
+    setValue("imageMetadata", undefined, { shouldDirty: true });
+    setUploadError("");
+    setUploadSuccess("");
+  }
 
   return (
     <form
@@ -145,6 +193,37 @@ export default function TaskForm({
           />
           <FieldError>{errors.description?.message}</FieldError>
         </div>
+
+        <div className="form-field form-field--wide">
+          <Label htmlFor="task-image">Task image (optional)</Label>
+          <Input
+            id="task-image"
+            type="file"
+            accept="image/jpeg,image/png"
+            disabled={isUploadingImage || isSaving}
+            onChange={handleImageChange}
+          />
+          <p className="image-upload-help">
+            {isUploadingImage
+              ? "Uploading image..."
+              : "Choose a JPG or PNG up to 10 MB. It will be stored in Cloudinary."}
+          </p>
+          {uploadError && <FieldError>{uploadError}</FieldError>}
+          {uploadSuccess && <span className="upload-success" role="status">{uploadSuccess}</span>}
+          {imageUrl && (
+            <div className="task-image-preview">
+              <img src={imageUrl} alt="Task attachment preview" />
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={removeImage}
+                disabled={isUploadingImage || isSaving}
+              >
+                Remove image
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="form-actions">
@@ -158,8 +237,14 @@ export default function TaskForm({
             Cancel
           </Button>
         )}
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? "Saving..." : task ? "Save changes" : "Create task"}
+        <Button type="submit" disabled={isSaving || isUploadingImage}>
+          {isSaving
+            ? "Saving..."
+            : isUploadingImage
+              ? "Uploading image..."
+              : task
+                ? "Save changes"
+                : "Create task"}
         </Button>
       </div>
     </form>

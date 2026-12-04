@@ -31,3 +31,34 @@ export const taskApi = {
     request(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify(task) }),
   remove: (id) => request(`/tasks/${id}`, { method: "DELETE" }),
 };
+
+export const uploadApi = {
+  upload: async (file) => {
+    const body = new FormData();
+    body.append("file", file);
+    let response;
+    try {
+      response = await fetch(`${API_BASE}/api/uploads`, {
+        method: "POST",
+        body,
+      });
+    } catch {
+      throw new Error(
+        "Could not reach the API. Start the Express server and check your connection.",
+      );
+    }
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error ?? `Upload failed (${response.status}).`);
+    }
+    return result.upload;
+  },
+};
+
+export const aiApi = {
+  generate: (prompt) =>
+    request("/ai/generate", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    }),
+};

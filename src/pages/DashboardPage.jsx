@@ -61,7 +61,13 @@ export default function DashboardPage() {
       const result = editingTask
         ? await taskApi.update(editingTask._id, values)
         : await taskApi.create(values);
-      console.log("Task submitted:", result.task);
+      setTasks((current) =>
+        editingTask
+          ? current.map((task) =>
+              task._id === result.task._id ? result.task : task,
+            )
+          : [result.task, ...current],
+      );
       await loadTasks();
       setEditingTask(null);
       setNotice(editingTask ? "Task updated successfully." : "Task created successfully.");
@@ -108,6 +114,9 @@ export default function DashboardPage() {
             <span>☷</span> My tasks
             <span className="sidebar-count">{stats.total}</span>
           </a>
+          <Link className="sidebar-link" to="/assistant">
+            <span>✦</span> AI assistant
+          </Link>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-profile">
@@ -190,6 +199,14 @@ export default function DashboardPage() {
                       <div className="task-row__main">
                         <h3>{task.title}</h3>
                         <p>{task.description}</p>
+                        {task.imageUrl && (
+                          <img
+                            className="task-attachment"
+                            src={task.imageUrl}
+                            alt={`Attachment for ${task.title}`}
+                            loading="lazy"
+                          />
+                        )}
                         <div className="task-meta">
                           <span>{task.assignedEmployee}</span>
                           <span>Due {formatDate(task.dueDate)}</span>
