@@ -7,6 +7,7 @@ import {
   askDocuments,
   listDocuments,
   uploadDocument,
+  viewDocument,
 } from "../controllers/documentController.js";
 
 const router = express.Router();
@@ -35,6 +36,7 @@ function receivePdf(request, response, next) {
 }
 
 router.get("/", authenticate, listDocuments);
+router.get("/:documentId/view", authenticate, viewDocument);
 router.post("/", authenticate, aiRateLimit, receivePdf, uploadDocument);
 router.post("/ask", authenticate, aiRateLimit, askDocuments);
 

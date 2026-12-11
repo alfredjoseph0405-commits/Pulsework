@@ -1,4 +1,5 @@
 import { basename } from "node:path";
+import mongoose from "mongoose";
 import { GoogleGenAI } from "@google/genai";
 import KnowledgeDocument from "../models/KnowledgeDocument.js";
 import { sanitizeAiResponse } from "../ai/sanitize-response.js";
@@ -71,10 +72,39 @@ export async function listDocuments(request, response, next) {
     const documents = await KnowledgeDocument.find(
       getTenantDocumentFilter(request.teamId),
     )
-      .select("_id fileName sizeBytes pageCount chunkCount createdAt")
+      .select("_id fileName sizeBytes pageCount chunkCount hasPdf createdAt")
       .sort({ createdAt: -1 })
       .lean();
     return response.json({ documents });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function viewDocument(request, response, next) {
+  if (!mongoose.isValidObjectId(request.params.documentId)) {
+    return response.status(404).json({ error: "PDF document not found." });
+  }
+
+  try {
+    const document = await KnowledgeDocument.findOne({
+      ...getTenantDocumentFilter(request.teamId),
+      _id: request.params.documentId,
+    }).select("+pdfData");
+    if (!document?.hasPdf || !document.pdfData?.length) {
+      return response.status(404).json({
+        error: "The original PDF is unavailable. Re-upload it to view it here.",
+      });
+    }
+
+    response.set({
+      "Content-Type": "application/pdf",
+      "Content-Length": document.pdfData.length,
+      "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(document.fileName)}`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    });
+    return response.send(document.pdfData);
   } catch (error) {
     return next(error);
   }
@@ -109,6 +139,8 @@ export async function uploadDocument(request, response, next) {
     sizeBytes: request.file.size,
     pageCount: extracted.pageCount,
     chunkCount: chunks.length,
+    hasPdf: true,
+    pdfData: request.file.buffer,
   });
   const tenantId = String(request.teamId);
   let index;

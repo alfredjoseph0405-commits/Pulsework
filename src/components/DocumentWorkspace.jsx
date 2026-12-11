@@ -25,12 +25,22 @@ export default function DocumentWorkspace() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [question, setQuestion] = useState("");
   const [answerResult, setAnswerResult] = useState(null);
+  const [pdfPreview, setPdfPreview] = useState(null);
+  const [openingDocumentId, setOpeningDocumentId] = useState(null);
   const [loadingDocuments, setLoadingDocuments] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [asking, setAsking] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [questionError, setQuestionError] = useState("");
+  const [viewerError, setViewerError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    const objectUrl = pdfPreview?.url;
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pdfPreview?.url]);
 
   const loadDocuments = useCallback(async () => {
     try {
@@ -101,6 +111,19 @@ export default function DocumentWorkspace() {
     }
   }
 
+  async function handleViewDocument(document) {
+    setViewerError("");
+    setOpeningDocumentId(document._id);
+    try {
+      const url = await documentApi.view(document._id);
+      setPdfPreview({ fileName: document.fileName, url });
+    } catch (error) {
+      setViewerError(error.message);
+    } finally {
+      setOpeningDocumentId(null);
+    }
+  }
+
   return (
     <Card className="document-workspace" id="documents">
       <div className="card-heading">
@@ -113,8 +136,8 @@ export default function DocumentWorkspace() {
       <p className="document-workspace__intro">
         Upload a PDF and ask questions grounded in your team’s documents.
         Extracted text is sent to Gemini to create embeddings and answers;
-        text and vectors are stored in Pinecone under your team. The original
-        PDF is not retained.
+        text and vectors are stored in Pinecone under your team. Original PDFs
+        are stored in MongoDB for authenticated in-app viewing.
       </p>
 
       <div className="document-workspace__grid">
@@ -152,7 +175,20 @@ export default function DocumentWorkspace() {
               <ul>
                 {documents.map((document) => (
                   <li key={document._id}>
-                    <span className="document-library__name">{document.fileName}</span>
+                    <div className="document-library__header">
+                      <span className="document-library__name">{document.fileName}</span>
+                      {document.hasPdf ? (
+                        <Button
+                          type="button"
+                          disabled={openingDocumentId !== null}
+                          onClick={() => handleViewDocument(document)}
+                        >
+                          {openingDocumentId === document._id ? "Opening..." : "View PDF"}
+                        </Button>
+                      ) : (
+                        <span className="document-workspace__muted">Re-upload to view</span>
+                      )}
+                    </div>
                     <span className="document-library__detail">
                       {document.pageCount} {document.pageCount === 1 ? "page" : "pages"}
                       {" · "}{formatFileSize(document.sizeBytes)}
@@ -162,6 +198,7 @@ export default function DocumentWorkspace() {
                 ))}
               </ul>
             )}
+            {viewerError && <span className="field-error" role="alert">{viewerError}</span>}
           </div>
         </div>
 
@@ -209,6 +246,22 @@ export default function DocumentWorkspace() {
           )}
         </div>
       </div>
+
+      {pdfPreview && (
+        <section className="document-pdf-viewer" aria-label="PDF viewer">
+          <div className="document-pdf-viewer__header">
+            <h3>{pdfPreview.fileName}</h3>
+            <Button type="button" onClick={() => setPdfPreview(null)}>
+              Close viewer
+            </Button>
+          </div>
+          <iframe
+            className="document-pdf-viewer__frame"
+            src={pdfPreview.url}
+            title={`PDF viewer: ${pdfPreview.fileName}`}
+          />
+        </section>
+      )}
     </Card>
   );
 }

@@ -83,10 +83,13 @@ Authentication endpoints:
 
 Documents are shared within their authorized team. Pinecone stores extracted
 text chunks and vectors in a team-specific namespace with an additional tenant
-metadata filter; MongoDB stores document listing metadata. Original PDF files
-are not retained. PDF contents are sent to Gemini for embeddings and answer
-generation and to Pinecone for vector search, so only upload documents approved
-for those services. Scanned/image-only PDFs are not supported.
+metadata filter. MongoDB stores document listing metadata and the original PDF
+so authenticated team members can view it in the dashboard. PDF downloads are
+served only after checking the requesting user's team. PDF contents are sent to
+Gemini for embeddings and answer generation and to Pinecone for vector search,
+so only upload documents approved for those services. Documents uploaded before
+PDF viewing was added must be re-uploaded to enable the viewer. Scanned/image-only
+PDFs are not supported.
 
 Set `JWT_SECRET` to a random secret of at least 32 characters before starting
 the API. For example, generate one with

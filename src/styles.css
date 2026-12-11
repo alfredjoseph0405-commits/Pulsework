@@ -2006,9 +2006,22 @@ textarea:focus-visible {
 
 .document-library li {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.4rem;
   padding-top: 0.55rem;
   border-top: 1px solid #1e2d35;
+}
+
+.document-library__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.document-library__header button {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.62rem;
 }
 
 .document-library__name {
@@ -2047,6 +2060,38 @@ textarea:focus-visible {
 .document-answer__sources li {
   color: #89999e;
   font-size: 0.62rem;
+}
+
+.document-pdf-viewer {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  border: 1px solid #263841;
+  border-radius: 0.75rem;
+  background: #0c141b;
+}
+
+.document-pdf-viewer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.document-pdf-viewer__header h3 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #dce7e3;
+  font-size: 0.75rem;
+}
+
+.document-pdf-viewer__frame {
+  width: 100%;
+  height: min(72vh, 780px);
+  border: 1px solid #263841;
+  border-radius: 0.5rem;
+  background: #fff;
 }
 
 @media (min-width: 1500px) {

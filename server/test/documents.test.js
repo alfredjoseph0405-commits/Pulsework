@@ -151,8 +151,12 @@ test("document endpoints require authentication", async () => {
       filename: "plan.pdf",
       contentType: "application/pdf",
     });
+  const view = await request(app).get(
+    "/api/documents/507f1f77bcf86cd799439011/view",
+  );
 
   expect(list.status).toBe(401);
   expect(ask.status).toBe(401);
   expect(upload.status).toBe(401);
+  expect(view.status).toBe(401);
 });

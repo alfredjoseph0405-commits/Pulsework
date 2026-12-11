@@ -16,6 +16,8 @@ const knowledgeDocumentSchema = new mongoose.Schema(
     sizeBytes: { type: Number, required: true, min: 1 },
     pageCount: { type: Number, required: true, min: 1 },
     chunkCount: { type: Number, required: true, min: 1 },
+    hasPdf: { type: Boolean, default: false },
+    pdfData: { type: Buffer, select: false },
   },
   { timestamps: true },
 );

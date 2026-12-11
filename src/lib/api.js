@@ -81,6 +81,24 @@ export const documentApi = {
       method: "POST",
       body: JSON.stringify({ question }),
     }),
+  view: async (documentId) => {
+    let response;
+    try {
+      response = await fetch(
+        `${API_BASE}/api/documents/${encodeURIComponent(documentId)}/view`,
+        { credentials: "include" },
+      );
+    } catch {
+      throw new Error(
+        "Could not reach the API. Check your connection and try again.",
+      );
+    }
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.error ?? `Could not open PDF (${response.status}).`);
+    }
+    return URL.createObjectURL(await response.blob());
+  },
 };
 
 export const adminApi = {
