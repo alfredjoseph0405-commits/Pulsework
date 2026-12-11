@@ -1,5 +1,7 @@
 export const MAX_PROMPT_LENGTH = 10_000;
 export const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
+export const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
+export const MAX_DOCUMENT_QUESTION_LENGTH = 2_000;
 
 export function validatePrompt(prompt) {
   if (typeof prompt !== "string" || prompt.trim().length === 0) {
@@ -28,6 +30,16 @@ export function validateUpload(file) {
   }
   if (file.size > MAX_UPLOAD_SIZE) {
     return "Image must be 10 MB or smaller.";
+  }
+  return null;
+}
+
+export function validateDocumentQuestion(question) {
+  if (typeof question !== "string" || question.trim().length === 0) {
+    return "Enter a question about your team's documents.";
+  }
+  if (question.length > MAX_DOCUMENT_QUESTION_LENGTH) {
+    return `Question must be ${MAX_DOCUMENT_QUESTION_LENGTH.toLocaleString()} characters or fewer.`;
   }
   return null;
 }

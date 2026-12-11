@@ -1935,6 +1935,120 @@ textarea:focus-visible {
   font-size: 0.64rem;
 }
 
+.document-workspace {
+  margin-bottom: 1rem;
+  padding: 1.15rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.document-workspace__intro {
+  margin: 0.4rem 0 1rem;
+  color: #89999e;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.document-workspace__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.document-workspace__column {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.document-upload-form,
+.document-question-form {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+}
+
+.document-upload-form label,
+.document-question-form label {
+  color: #c0cccd;
+  font-size: 0.68rem;
+}
+
+.document-upload-form button,
+.document-question-form button {
+  justify-self: start;
+}
+
+.document-library,
+.document-answer {
+  border: 1px solid #263841;
+  border-radius: 0.75rem;
+  padding: 0.8rem;
+  background: #0c141b;
+}
+
+.document-library h3,
+.document-answer h3 {
+  margin: 0 0 0.55rem;
+  color: #dce7e3;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.document-library ul,
+.document-answer__sources ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-library li {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid #1e2d35;
+}
+
+.document-library__name {
+  overflow-wrap: anywhere;
+  color: #dce7e3;
+  font-size: 0.68rem;
+}
+
+.document-library__detail,
+.document-workspace__muted {
+  margin: 0;
+  color: #89999e;
+  font-size: 0.62rem;
+}
+
+.document-answer__text {
+  margin: 0;
+  color: #dce7e3;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.document-answer__sources {
+  margin-top: 0.8rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #263841;
+}
+
+.document-answer__sources h4 {
+  margin: 0 0 0.45rem;
+  color: #a9bebc;
+  font-size: 0.64rem;
+}
+
+.document-answer__sources li {
+  color: #89999e;
+  font-size: 0.62rem;
+}
+
 @media (min-width: 1500px) {
   .dashboard-main {
     padding-right: 2.5rem;
@@ -1970,6 +2084,10 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .document-workspace__grid {
+    grid-template-columns: 1fr;
+  }
+
   .site-nav__inner {
     width: calc(100% - 2rem);
     height: 4.5rem;

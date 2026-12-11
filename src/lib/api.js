@@ -3,11 +3,15 @@ const API_BASE = import.meta.env.VITE_API_URL ?? "";
 async function request(path, options = {}) {
   let response;
   try {
+    const isFormData =
+      typeof FormData !== "undefined" && options.body instanceof FormData;
     response = await fetch(`${API_BASE}/api${path}`, {
       ...options,
       credentials: "include",
       headers: {
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.body && !isFormData
+          ? { "Content-Type": "application/json" }
+          : {}),
         ...options.headers,
       },
     });
@@ -62,6 +66,20 @@ export const aiApi = {
     request("/ai/generate", {
       method: "POST",
       body: JSON.stringify({ prompt }),
+    }),
+};
+
+export const documentApi = {
+  list: () => request("/documents"),
+  upload: (file) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request("/documents", { method: "POST", body });
+  },
+  ask: (question) =>
+    request("/documents/ask", {
+      method: "POST",
+      body: JSON.stringify({ question }),
     }),
 };
 
