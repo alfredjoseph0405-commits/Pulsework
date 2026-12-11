@@ -171,6 +171,12 @@ test("tasks require authentication", async () => {
 The test demonstrates that task APIs require authentication, without needing a
 database connection. Do not point automated tests at production data.
 
+GitHub Actions runs the tests and production frontend build on pushes and pull
+requests targeting `main`. It also scans dependencies with Snyk and fails on
+high-severity or critical findings. Add a repository Actions secret named
+`SNYK_TOKEN` with a Snyk API token to enable scans; Snyk is skipped for
+pull requests from forks, where repository secrets are unavailable.
+
 Changing the Atlas URI does not copy data out of an existing local MongoDB
 database. Import existing data into Atlas separately before switching if you
 need to keep those records.
