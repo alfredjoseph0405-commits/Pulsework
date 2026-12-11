@@ -6,6 +6,17 @@ const TOKEN_ISSUER = "pulseworks";
 const TOKEN_AUDIENCE = "pulseworks-web";
 const encoder = new TextEncoder();
 
+export function getAuthCookieOptions() {
+  const isProduction = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+    maxAge: 12 * 60 * 60 * 1000,
+  };
+}
+
 export function isAuthConfigured() {
   const secret = process.env.JWT_SECRET;
   return Boolean(

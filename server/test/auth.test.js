@@ -2,6 +2,7 @@ import { test } from "@jest/globals";
 import assert from "node:assert/strict";
 import {
   createAuthToken,
+  getAuthCookieOptions,
   isAuthConfigured,
   requireRole,
   verifyAuthToken,
@@ -12,6 +13,26 @@ import {
   validateTaskPatch,
 } from "../middleware/authorize.js";
 import { emitTaskChange, emitTeamMemberChange } from "../realtime.js";
+
+test("auth cookies use secure cross-site settings only in production", () => {
+  const previousEnvironment = process.env.NODE_ENV;
+  try {
+    process.env.NODE_ENV = "production";
+    assert.deepEqual(
+      { secure: getAuthCookieOptions().secure, sameSite: getAuthCookieOptions().sameSite },
+      { secure: true, sameSite: "none" },
+    );
+
+    process.env.NODE_ENV = "development";
+    assert.deepEqual(
+      { secure: getAuthCookieOptions().secure, sameSite: getAuthCookieOptions().sameSite },
+      { secure: false, sameSite: "lax" },
+    );
+  } finally {
+    if (previousEnvironment === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousEnvironment;
+  }
+});
 
 test("JWT sessions are signed, scoped to this app, and reject tampering", async () => {
   const previousSecret = process.env.JWT_SECRET;

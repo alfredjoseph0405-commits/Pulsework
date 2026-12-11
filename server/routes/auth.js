@@ -10,6 +10,7 @@ import {
   authenticate,
   createAuthToken,
   getAuthCookie,
+  getAuthCookieOptions,
   isAuthConfigured,
   verifyAuthToken,
 } from "../middleware/auth.js";
@@ -27,16 +28,6 @@ const authRateLimit = rateLimit({
   legacyHeaders: false,
   message: { error: "Too many authentication attempts. Try again in 15 minutes." },
 });
-
-function cookieOptions() {
-  return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 12 * 60 * 60 * 1000,
-  };
-}
 
 function publicUser(user) {
   return {
@@ -166,7 +157,7 @@ router.post("/login", authRateLimit, async (request, response, next) => {
     }
 
     const token = await createAuthToken(user);
-    response.cookie(AUTH_COOKIE_NAME, token, cookieOptions());
+    response.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
     await recordAuditEvent(request, {
       action: "auth.login_succeeded",
       actor: user,
@@ -184,7 +175,7 @@ router.get("/me", authenticate, (request, response) => {
 });
 
 router.post("/logout", async (request, response, next) => {
-  const { maxAge: _maxAge, ...clearOptions } = cookieOptions();
+  const { maxAge: _maxAge, ...clearOptions } = getAuthCookieOptions();
   response.clearCookie(AUTH_COOKIE_NAME, clearOptions);
   const token = getAuthCookie(request);
   if (!token) return response.status(204).end();
