@@ -7,7 +7,7 @@ MongoDB Atlas.
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22.3 or newer
 - A MongoDB Atlas cluster and database user
 
 ## Run locally
@@ -31,8 +31,13 @@ MongoDB Atlas.
    - `CLOUDINARY_API_SECRET`
    - `GEMINI_API_KEY`
    - `GEMINI_MODEL` (optional; defaults to `gemini-3.6-flash`)
+   - `PINECONE_API_KEY`
+   - `PINECONE_INDEX`
 
-   Never add Gemini or Cloudinary secrets to `VITE_*` variables.
+   In Pinecone, create a serverless index with **3072 dimensions** and the
+   **cosine** metric. The application uses Gemini `gemini-embedding-001` vectors.
+   Keep Gemini and Pinecone credentials server-side; never use `VITE_*` variables
+   for provider secrets.
 3. Start the API and Vite frontend in separate terminals:
 
    ```sh
@@ -63,6 +68,8 @@ MongoDB Atlas.
 - API health endpoint at `/api/health`.
 - Signed Cloudinary server upload endpoint at `POST /api/uploads`.
 - Gemini assistant endpoint at `POST /api/ai/generate`.
+- Team document library: authenticated users can upload PDFs and ask questions
+  answered from relevant document passages indexed in Pinecone.
 
 Authentication endpoints:
 
@@ -70,6 +77,19 @@ Authentication endpoints:
 - `POST /api/auth/login`
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
+- `GET /api/documents`
+- `POST /api/documents` (multipart field `file`, PDF up to 10 MB)
+- `POST /api/documents/ask` with `{ "question": "..." }`
+
+Documents are shared within their authorized team. Pinecone stores extracted
+text chunks and vectors in a team-specific namespace with an additional tenant
+metadata filter. MongoDB stores document listing metadata and the original PDF
+so authenticated team members can view it in the dashboard. PDF downloads are
+served only after checking the requesting user's team. PDF contents are sent to
+Gemini for embeddings and answer generation and to Pinecone for vector search,
+so only upload documents approved for those services. Documents uploaded before
+PDF viewing was added must be re-uploaded to enable the viewer. Scanned/image-only
+PDFs are not supported.
 
 Set `JWT_SECRET` to a random secret of at least 32 characters before starting
 the API. For example, generate one with

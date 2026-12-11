@@ -12,6 +12,7 @@ import authRouter from "./routes/auth.js";
 import adminRouter from "./routes/admin.js";
 import tasksRouter from "./routes/tasks.js";
 import uploadsRouter from "./routes/uploads.js";
+import documentsRouter from "./routes/documents.js";
 import aiRouter from "./routes/ai.js";
 import healthRouter from "./routes/health.js";
 import { isAuthConfigured } from "./middleware/auth.js";
@@ -62,6 +63,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/tasks", tasksRouter);
 app.use("/api/uploads", uploadsRouter);
+app.use("/api/documents", documentsRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/health", healthRouter);
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import SystemBanner from "../components/SystemBanner.jsx";
 import TaskForm from "../components/TaskForm.jsx";
+import DocumentWorkspace from "../components/DocumentWorkspace.jsx";
 import { Button, Card } from "../components/ui.jsx";
 import { adminApi, taskApi } from "../lib/api.js";
 import { connectRealtime } from "../lib/realtime.js";
@@ -305,6 +306,9 @@ export default function DashboardPage() {
             <span>☷</span> {managesTeamTasks ? "Team tasks" : "My tasks"}
             <span className="sidebar-count">{stats.total}</span>
           </a>
+          <a className="sidebar-link" href="#documents">
+            <span>▤</span> Team documents
+          </a>
           <Link className="sidebar-link" to="/assistant">
             <span>✦</span> AI assistant
           </Link>
@@ -401,6 +405,8 @@ export default function DashboardPage() {
               )}
             </div>
           </div>
+
+          <DocumentWorkspace />
 
           {error && <div className="notice notice--error" role="alert">{error}</div>}
           {notice && <div className="notice notice--success" role="status">{notice}</div>}
