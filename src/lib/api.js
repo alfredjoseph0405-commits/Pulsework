@@ -5,6 +5,7 @@ async function request(path, options = {}) {
   try {
     response = await fetch(`${API_BASE}/api${path}`, {
       ...options,
+      credentials: "include",
       headers: {
         ...(options.body ? { "Content-Type": "application/json" } : {}),
         ...options.headers,
@@ -41,6 +42,7 @@ export const uploadApi = {
       response = await fetch(`${API_BASE}/api/uploads`, {
         method: "POST",
         body,
+        credentials: "include",
       });
     } catch {
       throw new Error(
@@ -61,4 +63,21 @@ export const aiApi = {
       method: "POST",
       body: JSON.stringify({ prompt }),
     }),
+};
+
+export const adminApi = {
+  listUsers: () => request("/admin/users"),
+  listAuditLogs: () => request("/admin/audit-logs"),
+  updateUserRole: (id, role) =>
+    request(`/admin/users/${id}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }),
+  addTeamMember: (email, role) =>
+    request("/admin/team/members", {
+      method: "POST",
+      body: JSON.stringify({ email, role }),
+    }),
+  removeTeamMember: (id) =>
+    request(`/admin/team/members/${id}`, { method: "DELETE" }),
 };

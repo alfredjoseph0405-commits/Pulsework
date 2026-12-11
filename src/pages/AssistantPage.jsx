@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import SystemBanner from "../components/SystemBanner.jsx";
 import { Button, Card, Label } from "../components/ui.jsx";
 import { aiApi } from "../lib/api.js";
+import { useAuth } from "../auth/AuthContext.jsx";
+import LogoutButton from "../components/LogoutButton.jsx";
 
 const MAX_PROMPT_LENGTH = 10_000;
 
 export default function AssistantPage() {
+  const { user } = useAuth();
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,10 +52,12 @@ export default function AssistantPage() {
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-profile">
-            <span className="profile-avatar">PW</span>
-            <span><strong>PulseWorks team</strong><small>Workspace</small></span>
-            <span className="profile-menu">•••</span>
+            <span className="profile-avatar">
+              {user.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
+            </span>
+            <span><strong>{user.name}</strong><small>{user.role}</small></span>
           </div>
+          <LogoutButton />
           <Link to="/dashboard" className="sidebar-home">← Return to workspace</Link>
         </div>
       </aside>

@@ -1,17 +1,52 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Brand } from "./LandingPage.jsx";
 import { Button, Card, Input, Label } from "../components/ui.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 
 export default function AuthPage({ mode }) {
   const isRegister = mode === "register";
   const [notice, setNotice] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const { login, register, sessionError } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setNotice(
-      "Account authentication is not connected yet. You can still explore the workspace.",
-    );
+    setNotice("");
+    const form = new FormData(event.currentTarget);
+    const name = form.get("name");
+    const email = form.get("email");
+    const password = form.get("password");
+    if (isRegister && password !== form.get("confirmPassword")) {
+      setNotice("Passwords do not match.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      if (isRegister) {
+        const result = await register({ name, email, password });
+        navigate("/login", {
+          replace: true,
+          state: { notice: result.message },
+        });
+        return;
+      }
+      await login({ email, password });
+      const destination = location.state?.from;
+      navigate(
+        destination
+          ? `${destination.pathname}${destination.search ?? ""}${destination.hash ?? ""}`
+          : "/dashboard",
+        { replace: true },
+      );
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -34,6 +69,16 @@ export default function AuthPage({ mode }) {
             </p>
           </div>
           <form className="auth-form" onSubmit={handleSubmit}>
+            {location.state?.notice && !isRegister && (
+              <p className="auth-notice auth-notice--success" role="status">
+                {location.state.notice}
+              </p>
+            )}
+            {sessionError && (
+              <p className="auth-notice" role="alert">
+                {sessionError}
+              </p>
+            )}
             {isRegister && (
               <div>
                 <Label htmlFor="full-name">Full name</Label>
@@ -94,12 +139,14 @@ export default function AuthPage({ mode }) {
               </div>
             )}
             {notice && (
-              <p className="auth-notice" role="status">
+              <p className="auth-notice" role="alert">
                 {notice}
               </p>
             )}
-            <Button type="submit" className="w-full">
-              {isRegister ? "Create account" : "Log in"}
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting
+                ? (isRegister ? "Creating account…" : "Logging in…")
+                : (isRegister ? "Create account" : "Log in")}
               <span aria-hidden="true">→</span>
             </Button>
           </form>

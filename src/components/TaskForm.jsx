@@ -1,29 +1,29 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { taskSchema } from "../lib/task-schema.js";
+import { adminTaskSchema, taskSchema } from "../lib/task-schema.js";
 import { uploadApi } from "../lib/api.js";
 import { Button, Input, Label } from "./ui.jsx";
 
 const maxImageSize = 10 * 1024 * 1024;
 
-const employees = [
-  "Alex Morgan",
-  "Jordan Lee",
-  "Sam Taylor",
-  "Riley Chen",
-  "Casey Patel",
-];
-
 const emptyTask = {
   title: "",
   description: "",
-  assignedEmployee: "",
+  assignee: "",
   priority: "",
   dueDate: "",
   status: "",
   imageUrl: "",
 };
+
+function getTaskFormValues(task) {
+  if (!task) return emptyTask;
+  return {
+    ...task,
+    assignee: task.assignee?.toString?.() ?? "",
+  };
+}
 
 function FieldError({ children }) {
   return children ? (
@@ -35,6 +35,8 @@ function FieldError({ children }) {
 
 export default function TaskForm({
   task,
+  members = [],
+  canAssign = false,
   onSubmit,
   onCancel,
   isSaving = false,
@@ -47,8 +49,8 @@ export default function TaskForm({
     watch,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(taskSchema),
-    defaultValues: task ?? emptyTask,
+    resolver: zodResolver(canAssign ? adminTaskSchema : taskSchema),
+    defaultValues: getTaskFormValues(task),
   });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -56,7 +58,7 @@ export default function TaskForm({
   const imageUrl = watch("imageUrl") ?? "";
 
   useEffect(() => {
-    reset(task ?? emptyTask);
+    reset(getTaskFormValues(task));
   }, [task, reset]);
 
   async function handleImageChange(event) {
@@ -117,21 +119,33 @@ export default function TaskForm({
         </div>
 
         <div className="form-field">
-          <Label htmlFor="task-employee">Assigned employee</Label>
-          <select
-            id="task-employee"
-            className="form-control"
-            aria-invalid={Boolean(errors.assignedEmployee)}
-            {...register("assignedEmployee")}
-          >
-            <option value="">Select a teammate</option>
-            {employees.map((employee) => (
-              <option key={employee} value={employee}>
-                {employee}
-              </option>
-            ))}
-          </select>
-          <FieldError>{errors.assignedEmployee?.message}</FieldError>
+          {canAssign ? (
+            <>
+              <Label htmlFor="task-assignee">Assign to</Label>
+              <select
+                id="task-assignee"
+                className="form-control"
+                aria-invalid={Boolean(errors.assignee)}
+                required
+                {...register("assignee")}
+              >
+                <option value="">Select a team user</option>
+                {members.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name} ({member.email})
+                  </option>
+                ))}
+              </select>
+              <FieldError>{errors.assignee?.message}</FieldError>
+            </>
+          ) : (
+            <>
+              <Label>Assigned to</Label>
+              <p className="assigned-employee-value">
+                {task?.assignedEmployee || "Select an assignee"}
+              </p>
+            </>
+          )}
         </div>
 
         <div className="form-field">
@@ -172,7 +186,7 @@ export default function TaskForm({
             {...register("status")}
           >
             <option value="">Select status</option>
-            {["Pending", "In Progress", "Completed"].map((status) => (
+            {["Not started", "In Progress", "Completed"].map((status) => (
               <option key={status} value={status}>
                 {status}
               </option>

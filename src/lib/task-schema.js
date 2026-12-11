@@ -13,7 +13,7 @@ export const taskSchema = z.object({
     .trim()
     .min(1, "Please add a task description.")
     .max(2000, "Description must be 2,000 characters or fewer."),
-  assignedEmployee: z.string().min(1, "Choose an employee."),
+  assignee: z.string().optional().default(""),
   priority: z.enum(["Low", "Medium", "High"], {
     error: "Choose a priority.",
   }),
@@ -27,7 +27,7 @@ export const taskSchema = z.object({
         date.toISOString().slice(0, 10) === value
       );
     }, "Choose a valid due date."),
-  status: z.enum(["Pending", "In Progress", "Completed"], {
+  status: z.enum(["Not started", "In Progress", "Completed"], {
     error: "Choose a task status.",
   }),
   imageUrl: z
@@ -41,4 +41,8 @@ export const taskSchema = z.object({
     bytes: z.number().default(0),
     originalName: z.string().default(""),
   }).optional(),
+});
+
+export const adminTaskSchema = taskSchema.extend({
+  assignee: z.string().min(1, "Choose a team member."),
 });

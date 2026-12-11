@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 
 const taskSchema = new mongoose.Schema(
   {
+    teamId: { type: mongoose.Schema.Types.ObjectId, ref: "Team", required: true, index: true },
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    assignee: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     title: { type: String, required: true, trim: true, minlength: 3, maxlength: 120 },
     description: { type: String, required: true, trim: true, maxlength: 2000 },
     assignedEmployee: { type: String, required: true, trim: true },
@@ -20,7 +23,7 @@ const taskSchema = new mongoose.Schema(
     status: {
       type: String,
       required: true,
-      enum: ["Pending", "In Progress", "Completed"],
+      enum: ["Not started", "In Progress", "Completed"],
     },
     imageUrl: { type: String, trim: true, default: "" },
     imageMetadata: {

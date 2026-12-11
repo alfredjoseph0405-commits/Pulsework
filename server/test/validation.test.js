@@ -1,11 +1,13 @@
-import test from "node:test";
+import { expect, test } from "@jest/globals";
 import assert from "node:assert/strict";
+import request from "supertest";
 import {
   isPlaceholderGeminiKey,
   validatePrompt,
   validateUpload,
 } from "../validation.js";
 import { app } from "../index.js";
+import { sanitizeAiResponse } from "../ai/sanitize-response.js";
 
 test("prompt validation rejects empty and oversized prompts", () => {
   assert.equal(validatePrompt(""), "Prompt must be a non-empty string.");
@@ -34,41 +36,30 @@ test("upload validation accepts only JPG/PNG under 10 MB", () => {
   assert.equal(validateUpload({ mimetype: "image/png", size: 100 }), null);
 });
 
-test("AI route reports missing configuration and applies a per-IP limit", async () => {
-  const previousKey = process.env.GEMINI_API_KEY;
-  process.env.GEMINI_API_KEY = "your_gemini_api_key";
-  const server = app.listen(0);
-  await new Promise((resolve) => server.once("listening", resolve));
-  const address = server.address();
+test("AI response sanitization strips HTML and control characters", () => {
+  assert.equal(
+    sanitizeAiResponse("<script>alert(1)</script>Hello <b>team</b>\u0000"),
+    "Hello team",
+  );
+  assert.equal(sanitizeAiResponse(null), "");
+});
 
-  try {
-    const url = `http://127.0.0.1:${address.port}/api/ai/generate`;
-    const first = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: "Summarize this task" }),
-    });
-    assert.equal(first.status, 503);
-    assert.match((await first.json()).error, /GEMINI_API_KEY/);
+test("workspace APIs require authentication and AI requests are rate limited", async () => {
+  const unauthenticatedTasks = await request(app).get("/api/tasks");
+  expect(unauthenticatedTasks.status).toBe(401);
 
-    for (let index = 0; index < 9; index += 1) {
-      await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: "Summarize this task" }),
-      });
-    }
-    const limited = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: "Summarize this task" }),
-    });
-    assert.equal(limited.status, 429);
-  } finally {
-    await new Promise((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
-    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = previousKey;
+  const first = await request(app)
+    .post("/api/ai/generate")
+    .send({ prompt: "Summarize this task" });
+  expect(first.status).toBe(401);
+
+  for (let index = 0; index < 9; index += 1) {
+    await request(app)
+      .post("/api/ai/generate")
+      .send({ prompt: "Summarize this task" });
   }
+  const limited = await request(app)
+    .post("/api/ai/generate")
+    .send({ prompt: "Summarize this task" });
+  expect(limited.status).toBe(429);
 });

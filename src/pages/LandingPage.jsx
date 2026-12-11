@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
+import LogoutButton from "../components/LogoutButton.jsx";
 
 const features = [
   {
@@ -44,6 +46,7 @@ function Brand({ light = false }) {
 export { Brand };
 
 export default function LandingPage() {
+  const { user } = useAuth();
   return (
     <div className="landing-page">
       <header className="site-nav">
@@ -54,12 +57,17 @@ export default function LandingPage() {
             <a href="#about">About</a>
           </nav>
           <div className="site-nav__actions">
-            <Link to="/login" className="nav-login">
-              Log in
-            </Link>
-            <Button as={Link} to="/register" className="nav-cta">
-              Get started
-            </Button>
+            {user ? (
+              <>
+                <Link to="/dashboard" className="nav-login">Workspace</Link>
+                <LogoutButton className="nav-logout" />
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="nav-login">Log in</Link>
+                <Button as={Link} to="/register" className="nav-cta">Get started</Button>
+              </>
+            )}
           </div>
         </div>
       </header>
