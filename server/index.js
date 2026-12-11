@@ -36,6 +36,7 @@ import {
 import { getAtlasConnectionString } from "./database.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const port = Number(process.env.PORT ?? 3001);
 const allowedOrigins = (
   process.env.CORS_ORIGIN ??
